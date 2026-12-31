@@ -7,9 +7,20 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual,
 } from 'node:crypto';
-import { promisify } from 'node:util';
+type ScryptParameters = { N: number; r: number; p: number; maxmem: number };
 
-const scrypt = promisify(scryptCallback);
+const scrypt = (
+  password: string,
+  salt: Buffer,
+  keyLength: number,
+  options: ScryptParameters,
+): Promise<Buffer> =>
+  new Promise((resolve, reject) => {
+    scryptCallback(password, salt, keyLength, options, (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey);
+    });
+  });
 const SCRYPT_N = 1 << 15;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
