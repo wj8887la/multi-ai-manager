@@ -38,7 +38,7 @@ jobs:
           redis-cli -h localhost set phase1 ok
           test "$(redis-cli -h localhost get phase1)" = "ok"
   ios-build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
