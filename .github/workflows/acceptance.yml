@@ -1,0 +1,50 @@
+name: phase1-acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  data-services:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: manager
+          POSTGRES_PASSWORD: manager_dev_only
+          POSTGRES_DB: multi_ai_manager
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U manager -d multi_ai_manager"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify PostgreSQL
+        env:
+          PGPASSWORD: manager_dev_only
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client redis-tools
+          pg_isready -h localhost -U manager -d multi_ai_manager
+          psql -h localhost -U manager -d multi_ai_manager -c "select 1 as ok;"
+      - name: Verify Redis
+        run: |
+          redis-cli -h localhost ping
+          redis-cli -h localhost set phase1 ok
+          test "$(redis-cli -h localhost get phase1)" = "ok"
+  ios-build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate and build iOS
+        run: |
+          cd apps/ios
+          xcodegen generate
+          xcodebuild -project MultiAIManager.xcodeproj -scheme MultiAIManager -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
