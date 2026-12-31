@@ -1,1 +1,12 @@
-{}
+{
+  "name": "multi-ai-manager",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:api": "pnpm --dir services/api start:dev",
+    "dev:admin": "pnpm --dir apps/admin dev",
+    "build:api": "pnpm --dir services/api build",
+    "build:admin": "pnpm --dir apps/admin build"
+  }
+}
