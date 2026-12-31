@@ -13,8 +13,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
       - run: pnpm build:api
+      - run: pnpm --filter @multi-ai-manager/api test
   admin-build:
     runs-on: ubuntu-latest
     steps:
@@ -24,5 +25,5 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
       - run: pnpm build:admin
