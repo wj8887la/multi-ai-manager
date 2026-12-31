@@ -21,7 +21,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/migrations/001_identity_and_acc
 
 The migration is transactional and uses `IF NOT EXISTS` for repeat-safe object creation. Review it against the target database before production use.
 
-## Remaining Phase 2 work
+## Implemented in the current branch\n\n- A NestJS security utility provides scrypt password hashing and constant-time password verification.\n- Refresh-token generation and SHA-256 token hashing primitives are available.\n- Provider credentials can be encrypted with AES-256-GCM using a server-side 32-byte base64 key; account ID and credential kind are authenticated as additional data.\n- The API module exports the security utility, and `.env.example` documents the encryption key and key version.\n\nThese are reusable cryptographic primitives only. They are not yet wired into login/session endpoints or database persistence, and no end-to-end security test has been run.\n\n## Remaining Phase 2 work
 
 1. Add a migration runner and database integration to the NestJS API.
 2. Implement password hashing, login, access/refresh token rotation, logout, and session revocation.
